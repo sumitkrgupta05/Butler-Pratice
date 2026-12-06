@@ -1,58 +1,85 @@
-# Salesforce DX Project
+# Butler Practice — Salesforce PDF Butler & SIGN Butler V2
 
-Salesforce DX is a development approach that brings source-driven development, team collaboration, and continuous integration to the Salesforce Platform. Instead of working directly in an org through a web browser, you work with metadata as source files in a local DX project, track changes in version control, and deploy through automated processes.
+A practical Salesforce DX workspace and reference blueprint for building end-to-end **document generation** and **electronic signature automation** in Salesforce using **PDF Butler (`cadmus_core`)** and **SIGN Butler V2 (`cadmus_sign2`)**.
 
-This project template gets you started with the tools and structure you need to build Salesforce applications using source control, scratch orgs, and the Salesforce CLI.
+This repository captures a verified Opportunity NDA workflow—from AppExchange installation, Permission Set cloning, lightweight `.docx` templating, and SOQL Data Sources to `Sign_request__c` execution, cryptographic `Audit_Trail__c` logging, and reliable email delivery.
 
-## Prerequisites
+---
 
-Before you start, make sure you have:
+## End-to-End Architecture
 
-- **Salesforce CLI** - Download from [developer.salesforce.com/tools/salesforcecli](https://developer.salesforce.com/tools/salesforcecli). See [Install Salesforce CLI](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_install_cli.htm) for details.
-- **VS Code with Salesforce Extension Pack** - See [Installation Instructions](https://developer.salesforce.com/docs/platform/sfvscode-extensions/guide/install.html) for details. Includes the Agentforce Vibes extension.
-- **A development org** - Sign up for a free Developer Edition org [here](https://developer.salesforce.com/signup).
-- **Dev Hub enabled** (optional, required to create scratch orgs) - You can enable Dev Hub in your development org under Setup > Dev Hub.  See [Provide Developers Access to Salesforce DX Tools](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_setup_dx_tools.htm).
+```mermaid
+flowchart LR
+    Opp["Opportunity + Primary OpportunityContactRole"] --> UI["LC_PreviewComponent (VIEW_THEN_SAVE)"]
+    UI -->|Preview| PB["PDF Butler (cadmus_core)"]
+    UI -->|Run Pack| Pack["Opportunity NDA Pack"]
+    Pack --> PB
+    PB -->|"SOQL Data Sources + .docx + SIGN_PLACEHOLDER"| PDF["Merged NDA PDF (Saved to Files)"]
+    Pack -->|"AFTER: Actionable_SignButlerSilent"| SB["SIGN Butler V2 (cadmus_sign2)"]
+    SB -->|"Sign_request__c + Audit_Trail__c"| Email["Signing Link Email"]
+    Email -->|"Customer Signs in Browser"| Signed["*_signed.pdf Saved to Opportunity Files"]
+```
 
-## Project Structure
+---
 
-Your DX project follows this structure:
+## Key Documentation & Assets
 
-- **`force-app/main/default/`** - Your metadata source files live in this default package directory. You can configure additional package directories in the `sfdx-project.json` file.
-- **`config/`** - Scratch org definitions and project settings
-- **`scripts/`** - Automation scripts for common tasks
-- **`sfdx-project.json`** - Project manifest that defines package directories, namespace, API version, and other project-level settings
+| File | Description |
+| :--- | :--- |
+| [`docs/PDF_AND_SIGN_BUTLER_IMPLEMENTATION_GUIDE.md`](docs/PDF_AND_SIGN_BUTLER_IMPLEMENTATION_GUIDE.md) | Complete step-by-step setup guide: package installs, Permission Sets, Trusted URLs, `[[!...]]` & `SIGN_PLACEHOLDER` Word templating, Data Sources, Doc Configs, Sign Request Templates, Packs/Actionables, `LC_PreviewComponent` wiring, SPF/DKIM/DMARC email delivery, troubleshooting table, and an 8-step End-to-End Testing Guide. |
+| [`docs/BUTLER_OBJECTS_AND_USE_CASES.md`](docs/BUTLER_OBJECTS_AND_USE_CASES.md) | Schema deep dive into all core `cadmus_core` and `cadmus_sign2` custom objects plus 5 joint enterprise automation scenarios (Quote-to-Cash, Mutual NDA, HR Onboarding Pack, Field Service Mobile Sign-Off, and Chained Contracts). |
+| [`docs/Test_NDA_Agreement.docx`](docs/Test_NDA_Agreement.docx) | Lightweight `.docx` NDA template authored with `[[!...]]` merge tags and `[[!SIGN_PLACEHOLDER_1!]]` (with font embedding disabled to stay well within license size limits). |
 
-See [Salesforce DX Project Configuration](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_ws_config.htm).
+---
 
-## Get Started
+## What Was Built & Verified
 
-Ready to start developing? The [Get Started with Salesforce DX](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_get_started_dx.htm) guide walks you through your first project, from creating a scratch org to creating a simple Apex class or LWC to deploying your code to a sandbox.
+* **Managed Packages:** PDF Butler Winter 26 v1.4 (`cadmus_core`) & SIGN Butler V2 Summer 26 v1.5 (`cadmus_sign2`)
+* **Deterministic Signer Resolution:** `DS_Opportunity_Details` (`Opportunity`) and `DS_Signer_PrimaryContact` (`OpportunityContactRole WHERE IsPrimary = true LIMIT 1`)
+* **Word Template & Dynamic Filenames:** `NDA Agreement` (`Main Word Document`) with `SIGN_PLACEHOLDER` ConfigType and dynamic `TITLE` tags (`NDA - [[!ACC_NAME!]] - [[!OPP_NAME!]]`)
+* **Automated Signing Pipeline:** `Opportunity NDA Pack` + `Send_NDA_For_Signature` Actionable (`cadmus_sign2.Actionable_SignButlerSilent`) tied to `NDA_Sign_Template` (`Opportunity__c` lookup on `Sign_request__c`)
+* **Lightning UX:** `cadmus_core:LC_PreviewComponent` with `deliveryTypeOverwrite = VIEW_THEN_SAVE` and `packDocConfigs` for preview-before-save + 1-click send
 
-## Common Salesforce CLI Commands
+---
 
-Here are common CLI commands that you'll use the most:
+## Repository Structure
 
-- `sf org login web`: Authorize an org
-- `sf org open`: Open your org in a browser
-- `sf org create scratch`: Create a scratch org
-- `sf project deploy start`: Deploy metadata to your org
-- `sf project retrieve start`: Retrieve metadata from your org
-- `sf template generate <artifact>`: Scaffold new components, such as Apex classes and triggers, LWC components, Lightning apps, and more
-- `sf apex <command>`: Run Apex tests, run anonymous Apex blocks, and view logs
-- `sf data <command>`: Work with test data
-- `sf alias <command>`: Manage org aliases
-- `sf config <command>`: Configure CLI settings
+```text
+.
+├── config/
+│   └── project-scratch-def.json                    # Scratch org definition
+├── docs/
+│   ├── BUTLER_OBJECTS_AND_USE_CASES.md             # Object architecture & 5 business scenarios
+│   ├── PDF_AND_SIGN_BUTLER_IMPLEMENTATION_GUIDE.md # Full implementation & E2E testing guide
+│   └── Test_NDA_Agreement.docx                     # Sample NDA Word merge template
+├── force-app/                                      # Default SFDX package directory
+├── manifest/
+│   └── package.xml                                 # Metadata retrieval manifest (API v68.0)
+├── scripts/
+│   ├── apex/hello.apex                             # Sample anonymous Apex script
+│   └── soql/account.soql                           # Sample SOQL query script
+├── package.json                                    # LWC linting, Jest & Prettier tooling
+└── sfdx-project.json                               # Salesforce DX project config (API v68.0)
+```
 
-## Use Agentforce Vibes to Build Lightning Apps
+---
 
-Transform your ideas into custom Lightning apps that extend CRM workflows directly in Lightning Experience. Through natural conversations with Agentforce Vibes, implement custom objects and fields, complex business logic, and dynamic UI components. See [Build a Lightning App Using Agentforce Vibes](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/lexapp-overview.html).
+## Prerequisites & Local Tooling
 
-## Additional Resources
+* **Salesforce CLI (`sf`)** and an authorized Salesforce Developer Edition or Sandbox org (project targets API `v68.0`)
+* **AppExchange Packages** installed in the target org: **PDF Butler** (`cadmus_core`) and **SIGN Butler V2** (`cadmus_sign2`)
+* **Optional Node Tooling** (for formatting/linting local SFDX files):
 
-- [Agentforce Vibes Developer Guide](https://developer.salesforce.com/docs/platform/einstein-for-devs/guide/einstein-overview.html)
-- [Salesforce CLI Installation Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_intro.htm)
-- [Salesforce DX Developer Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/)
-- [Salesforce CLI Command Reference](https://developer.salesforce.com/docs/atlas.en-us.sfdx_cli_reference.meta/sfdx_cli_reference/)
-- [Salesforce CLI Plugin Development Guide](https://developer.salesforce.com/docs/platform/salesforce-cli-plugin/guide/conceptual-overview.html)
-- [Salesforce VS Code Extensions Documentation](https://developer.salesforce.com/tools/vscode/)
+```bash
+npm install
+npm run prettier:verify
+npm run lint
+npm test
+```
 
+---
+
+## Security & Email Notes
+
+* **No Credentials Committed:** Local PDF Butler registration files and credential screenshots (`img/`, `docs/Pdf_Butler_Reg_Mail.pdf`) are excluded via `.gitignore`.
+* **Email Deliverability:** For reliable Inbox delivery (especially to `@gmail.com` signers), avoid sending `From: @gmail.com` through standard Salesforce servers; use a verified company-domain Organization-Wide Email Address with **DKIM / SPF / DMARC** (or an authenticated `cadmus_sign2.IEmailSender` integration). See Section 7.3 of [`docs/PDF_AND_SIGN_BUTLER_IMPLEMENTATION_GUIDE.md`](docs/PDF_AND_SIGN_BUTLER_IMPLEMENTATION_GUIDE.md) for details.
