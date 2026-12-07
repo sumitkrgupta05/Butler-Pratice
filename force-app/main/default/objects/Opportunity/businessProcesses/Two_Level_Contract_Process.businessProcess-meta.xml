@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BusinessProcess xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Two_Level_Contract_Process</fullName>
+    <description>5-stage Sales Process driving the Two-Level Sequential Signing Path.</description>
+    <isActive>true</isActive>
+    <values>
+        <fullName>Closed Lost</fullName>
+        <default>false</default>
+    </values>
+    <values>
+        <fullName>Contract Executed</fullName>
+        <default>false</default>
+    </values>
+    <values>
+        <fullName>Customer Signing</fullName>
+        <default>false</default>
+    </values>
+    <values>
+        <fullName>Data &amp; Prep</fullName>
+        <default>false</default>
+    </values>
+    <values>
+        <fullName>Internal Signing</fullName>
+        <default>false</default>
+    </values>
+    <values>
+        <fullName>Prospecting</fullName>
+        <default>false</default>
+    </values>
+</BusinessProcess>

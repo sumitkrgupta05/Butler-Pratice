@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Standard_NDA</fullName>
+    <active>true</active>
+    <businessProcess>Standard_NDA_Process</businessProcess>
+    <description>Default Opportunity Record Type preserving the existing 1-level NDA signing process.</description>
+    <label>Standard Opportunity (1-Level NDA)</label>
+</RecordType>

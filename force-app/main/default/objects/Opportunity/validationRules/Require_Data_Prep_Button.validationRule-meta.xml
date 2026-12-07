@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Require_Data_Prep_Button</fullName>
+    <active>true</active>
+    <description>Ensures Stage 2 contract fields and the Complete Data Prep Quick Action are completed before entering Internal Signing or later signing stages.</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = &quot;Two_Level_Contract&quot;,
+  OR(
+    TEXT(StageName) = &quot;Internal Signing&quot;,
+    TEXT(StageName) = &quot;Customer Signing&quot;,
+    TEXT(StageName) = &quot;Contract Executed&quot;
+  ),
+  OR(
+    NOT(Data_Prep_Completed__c),
+    ISBLANK(Amount),
+    ISBLANK(Agreement_Start_Date__c),
+    ISBLANK(Agreement_Term_Months__c),
+    ISBLANK(Internal_Signer__c)
+  )
+)</errorConditionFormula>
+    <errorDisplayField>StageName</errorDisplayField>
+    <errorMessage>Fill Amount, Agreement Start Date, Agreement Term (Months), add a Primary Contact Role, and click the Complete Data Prep button before moving to Internal Signing.</errorMessage>
+</ValidationRule>

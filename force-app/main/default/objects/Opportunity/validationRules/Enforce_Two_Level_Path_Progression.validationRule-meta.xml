@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/soap/metadata">
+    <fullName>Enforce_Two_Level_Path_Progression</fullName>
+    <active>true</active>
+    <description>Prevents backward Path rollbacks, terminal-stage changes, and manual skipping of signing stages on Two_Level_Contract opportunities.</description>
+    <errorConditionFormula>AND(
+  RecordType.DeveloperName = &quot;Two_Level_Contract&quot;,
+  OR(
+    AND(
+      OR(ISNEW(), ISCHANGED(StageName)),
+      OR(
+        AND(
+          TEXT(StageName) = &quot;Customer Signing&quot;,
+          NOT(Internal_Signed_Completed__c)
+        ),
+        AND(
+          TEXT(StageName) = &quot;Contract Executed&quot;,
+          OR(
+            NOT(Internal_Signed_Completed__c),
+            NOT(Customer_Signed_Completed__c)
+          )
+        )
+      )
+    ),
+    AND(
+      ISCHANGED(StageName),
+      OR(
+        /* Lock terminal stages permanently */
+        TEXT(PRIORVALUE(StageName)) = &quot;Contract Executed&quot;,
+        TEXT(PRIORVALUE(StageName)) = &quot;Closed Lost&quot;,
+        /* Disallow any backward stage transition */
+        CASE(TEXT(StageName),
+          &quot;Prospecting&quot;, 1,
+          &quot;Data &amp; Prep&quot;, 2,
+          &quot;Internal Signing&quot;, 3,
+          &quot;Customer Signing&quot;, 4,
+          &quot;Contract Executed&quot;, 5,
+          &quot;Closed Lost&quot;, 6,
+          0
+        ) &lt; CASE(TEXT(PRIORVALUE(StageName)),
+          &quot;Prospecting&quot;, 1,
+          &quot;Data &amp; Prep&quot;, 2,
+          &quot;Internal Signing&quot;, 3,
+          &quot;Customer Signing&quot;, 4,
+          &quot;Contract Executed&quot;, 5,
+          &quot;Closed Lost&quot;, 6,
+          0
+        ),
+        /* Disallow skipping intermediate forward stages manually (except Closed Lost or automated execution) */
+        AND(
+          TEXT(StageName) &lt;&gt; &quot;Closed Lost&quot;,
+          NOT(AND(TEXT(StageName) = &quot;Contract Executed&quot;, Customer_Signed_Completed__c)),
+          CASE(TEXT(StageName),
+            &quot;Prospecting&quot;, 1,
+            &quot;Data &amp; Prep&quot;, 2,
+            &quot;Internal Signing&quot;, 3,
+            &quot;Customer Signing&quot;, 4,
+            &quot;Contract Executed&quot;, 5,
+            0
+          ) &gt; CASE(TEXT(PRIORVALUE(StageName)),
+            &quot;Prospecting&quot;, 1,
+            &quot;Data &amp; Prep&quot;, 2,
+            &quot;Internal Signing&quot;, 3,
+            &quot;Customer Signing&quot;, 4,
+            &quot;Contract Executed&quot;, 5,
+            0
+          ) + 1
+        )
+      )
+    )
+  )
+)</errorConditionFormula>
+    <errorDisplayField>StageName</errorDisplayField>
+    <errorMessage>Two-Level Contract Path stages move forward sequentially only: you cannot roll back to an earlier stage, leave Contract Executed, or manually skip signing stages.</errorMessage>
+</ValidationRule>

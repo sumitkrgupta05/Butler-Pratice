@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Data_Prep_Completed__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Stamped true by the Complete Data Prep Flow action before entering Internal Signing.</description>
+    <label>Data Prep Completed</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

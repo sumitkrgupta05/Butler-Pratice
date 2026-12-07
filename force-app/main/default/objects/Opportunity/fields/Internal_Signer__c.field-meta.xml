@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Internal_Signer__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Internal manager user resolved from the Opportunity Owner role hierarchy for Order 1 signing.</description>
+    <label>Internal Signer</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>Internal_Sign_Opportunities</relationshipName>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

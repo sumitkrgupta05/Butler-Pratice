@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Validates Stage 2 contract fields and Primary Contact Role, assigns the Role Hierarchy Internal Signer, and moves the Opportunity Path to Internal Signing.</description>
+    <flowDefinition>Opp_Complete_Data_Prep</flowDefinition>
+    <label>Complete Data Prep</label>
+    <optionsCreateFeedItem>false</optionsCreateFeedItem>
+    <type>Flow</type>
+</QuickAction>

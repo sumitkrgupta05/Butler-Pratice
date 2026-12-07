@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathAssistant xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <entityName>Opportunity</entityName>
+    <fieldName>StageName</fieldName>
+    <masterLabel>Two-Level Contract Path</masterLabel>
+    <pathAssistantSteps>
+        <fieldNames>AccountId</fieldNames>
+        <fieldNames>CloseDate</fieldNames>
+        <info>&lt;p&gt;Link the customer &lt;b&gt;Account&lt;/b&gt; and add the customer &lt;b&gt;Contact&lt;/b&gt; under &lt;b&gt;Contact Roles&lt;/b&gt; with &lt;b&gt;Primary&lt;/b&gt; checked before moving to Data &amp;amp; Prep.&lt;/p&gt;</info>
+        <picklistValueName>Prospecting</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Amount</fieldNames>
+        <fieldNames>Agreement_Start_Date__c</fieldNames>
+        <fieldNames>Agreement_Term_Months__c</fieldNames>
+        <fieldNames>Internal_Signer__c</fieldNames>
+        <info>&lt;p&gt;Fill &lt;b&gt;Amount&lt;/b&gt;, &lt;b&gt;Agreement Start Date&lt;/b&gt;, and &lt;b&gt;Agreement Term (Months)&lt;/b&gt;, then click &lt;b&gt;Complete Data Prep&lt;/b&gt; to validate the Primary Contact, resolve your Role Hierarchy manager as Internal Signer, and advance to Internal Signing.&lt;/p&gt;</info>
+        <picklistValueName>Data &amp; Prep</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Internal_Signer__c</fieldNames>
+        <fieldNames>Amount</fieldNames>
+        <fieldNames>Agreement_Start_Date__c</fieldNames>
+        <info>&lt;p&gt;Open the &lt;b&gt;Mutual NDA (2-Level)&lt;/b&gt; tab and click &lt;b&gt;Send for 2-Level Signature&lt;/b&gt;. Order 1 goes to the Internal Signer first; once signed, this Path automatically moves to Customer Signing.&lt;/p&gt;</info>
+        <picklistValueName>Internal Signing</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Internal_Signer__c</fieldNames>
+        <fieldNames>Amount</fieldNames>
+        <fieldNames>CloseDate</fieldNames>
+        <info>&lt;p&gt;Internal signature is complete! The Customer (Order 2) has automatically received the signing email. Once signed, the Path completes automatically.&lt;/p&gt;</info>
+        <picklistValueName>Customer Signing</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Amount</fieldNames>
+        <fieldNames>CloseDate</fieldNames>
+        <fieldNames>Internal_Signer__c</fieldNames>
+        <info>&lt;p&gt;Both Internal Manager and Customer have signed! Check the &lt;b&gt;Files&lt;/b&gt; related list for the fully executed &lt;b&gt;*_signed.pdf&lt;/b&gt;.&lt;/p&gt;</info>
+        <picklistValueName>Contract Executed</picklistValueName>
+    </pathAssistantSteps>
+    <recordTypeName>Two_Level_Contract</recordTypeName>
+</PathAssistant>

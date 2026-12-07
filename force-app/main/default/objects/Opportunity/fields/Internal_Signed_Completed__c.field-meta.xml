@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Internal_Signed_Completed__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Stamped true by Sign_Request_Sync_Opportunity_Path when Order 1 (Internal Signer) signs.</description>
+    <label>Internal Signed Completed</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

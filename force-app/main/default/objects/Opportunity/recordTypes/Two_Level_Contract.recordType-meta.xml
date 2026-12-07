@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Two_Level_Contract</fullName>
+    <active>true</active>
+    <businessProcess>Two_Level_Contract_Process</businessProcess>
+    <description>Opportunity Record Type for the 5-stage Two-Level Sequential Signing Custom Path.</description>
+    <label>Two-Level Contract</label>
+</RecordType>
